@@ -1,0 +1,12 @@
+All arguments should be lists. For all couplings except g1 units 
+are such that omegaz=1.0
+
+{
+    "nc": [30], #phonon cutoff
+    "omega1": [0.2], #first mode frequency
+    "omegax": [1.2], #spin x frequency
+    "omegay": [1.1], #spin y frequency
+    "g1": [3.0], #spin coupling to mode one, in units sqrt(omegaz*omega1)
+    "n_bar": [[5,5]], #phonon occupancies in initial (thermal) state
+    "theta": [45], #polar coordinates of initial Bloch vector in degrees
+    "phi": [45]}

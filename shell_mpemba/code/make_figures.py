@@ -2,6 +2,7 @@
     python make_figures.py
 writes, in the folder figures/ next to this one,
     fig_mechanism.pdf   Fig. 1, schematic with illustrative parameters
+    fig_mechanism_a.pdf/.pgf  Fig. 1, standalone LDOS schematic (PDF and PGF/LaTeX)
     fig_chain.pdf       Fig. 3, the chain at eta = 0.5        (data/fig_chain.npz, data/fig_sweep.npz)
     fig_sweep.pdf       Fig. 4, the chain at five couplings   (data/fig_sweep.npz)
     fig_ising.pdf       Fig. 5, the long-range Ising chain    (data/fig_ising.npz)
@@ -16,6 +17,7 @@ matplotlib.use('Agg')
 import matplotlib.pyplot as plt                     # noqa: E402
 import numpy as np                                  # noqa: E402
 from matplotlib.patches import FancyArrowPatch      # noqa: E402
+from matplotlib.backends.backend_pgf import FigureCanvasPgf  # noqa: E402
 from scipy.ndimage import gaussian_filter1d, uniform_filter1d   # noqa: E402
 
 from common import DATA, FIGURES, first_crossing, relaxation_time   # noqa: E402
@@ -51,6 +53,41 @@ def line(ax, key, x, y, **kw):
     """One curve in the colour and line style of its method (METHOD)."""
     lab, c, ls = METHOD[key]
     return ax.plot(x, y, color=c, ls=ls, lw=1.6 if key == 'exact' else 1.4, label=kw.pop('label', lab), **kw)
+
+
+def fig_mechanism_a():
+    """Standalone LDOS schematic, exported as PDF and PGF/LaTeX code."""
+    P1, P2 = 'red', 'blue'
+    fig, ax = plt.subplots(figsize=(3.4, 2.75), layout='constrained')
+    E = np.linspace(0, 10, 1200)
+    gam = lambda e: .2+.05*e
+    for ea in np.arange(.9, 10, 1.3):
+        ax.plot(E, (gam(ea)/np.pi)/((E-ea)**2+gam(ea)**2), color='.8', lw=.8)
+    for ea, c, k in [(2.6, P2, 2), (7.4, P1, 1)]:
+        g = gam(ea)
+        ax.plot(E, (g/np.pi)/((E-ea)**2+g**2), color=c, lw=1.8)
+        y = .5/(np.pi*g)
+        ax.annotate('', xy=(ea-g, y), xytext=(ea+g, y), arrowprops=dict(arrowstyle='<->', color=c, lw=1))
+        ax.text(ea+g+.1, y+.07, rf'$2\Gamma(E_{k})$', va='bottom', fontsize=8)
+    weight_base = -.75
+    for ec, c, lab in [(2.6, P2, 'Preparation 2: colder'), (7.4, P1, 'Preparation 1: hotter')]:
+        ax.fill_between(E, weight_base, weight_base+.42*np.exp(-(E-ec)**2/(2*.55**2)), color=c, alpha=.3, lw=0)
+        ax.text(ec, weight_base-.07, lab, ha='center', va='top', fontsize=7.5)
+    ax.axhline(weight_base, color='.5', lw=.6)
+    ax.text(.15, 1.75, r'LDOS $\Lambda(\mu,\alpha)$ of unperturbed states $|\phi_\alpha\rangle$', fontsize=7.5, va='top')
+    ax.text(.15, -.08, r'Weights $(\rho_i)_{\alpha\alpha}$', fontsize=7.5, va='top')
+    ax.set(xlim=(0, 10), ylim=(-1.15, 1.8), xticks=[], yticks=[], xlabel=r'Unperturbed energy $E_\alpha$')
+    for side in ax.spines.values():
+        side.set_visible(False)
+    ax.annotate('', xy=(10, -1.15), xytext=(0, -1.15), xycoords='data', textcoords='data',
+                arrowprops=dict(arrowstyle='-|>', color='black', lw=1, mutation_scale=12,
+                                shrinkA=0, shrinkB=0), annotation_clip=False)
+    ax.annotate('', xy=(0, 1.8), xytext=(0, -1.15), xycoords='data', textcoords='data',
+                arrowprops=dict(arrowstyle='-|>', color='black', lw=1, mutation_scale=12,
+                                shrinkA=0, shrinkB=0), annotation_clip=False)
+    fig.savefig(FIGURES/'fig_mechanism_a.pdf')
+    FigureCanvasPgf(fig)
+    fig.savefig(FIGURES/'fig_mechanism_a.pgf', format='pgf')
 
 
 def fig_mechanism():
@@ -351,6 +388,7 @@ if __name__ == '__main__':
     FIGURES.mkdir(exist_ok=True)
     chain, sweep, ising, regimes = (dict(np.load(DATA/f'fig_{name}.npz')) for name in ('chain', 'sweep', 'ising', 'regimes'))
     fig_mechanism()
+    fig_mechanism_a()
     fig_chain(chain, sweep)
     fig_sweep(sweep)
     fig_ising(ising)

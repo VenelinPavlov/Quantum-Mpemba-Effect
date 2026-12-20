@@ -3,3 +3,4 @@ multimode_rabi_model/plots
 multimode_rabi_model/omegax_*
 multimode_rabi_model/.ipynb_checkpoints
 multimode_rabi_model/.vscode
+shell_mpemba/code/__pycache__
